@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sagar Properties | Mahendra Khan</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        :root { --gold: #d4af37; --bg: #0f1216; --card: #1a1e23; --white: #ffffff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg); font-family: 'Poppins', sans-serif; color: var(--white); display: flex; justify-content: center; padding: 10px; }
+        
+        .wrapper { width: 100%; max-width: 400px; background: var(--card); border-radius: 30px; border: 1px solid rgba(212, 175, 55, 0.2); overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+
+        /* Stylish House Design Above SAGAR */
+        .house-icon { margin-top: 20px; position: relative; width: 100px; height: 50px; display: flex; flex-direction: column; align-items: center; }
+        .roof-main { width: 0; height: 0; border-left: 50px solid transparent; border-right: 50px solid transparent; border-bottom: 30px solid var(--gold); position: relative; }
+        .roof-main::after { content: ''; position: absolute; width: 80px; height: 3px; background: #000; left: -40px; bottom: -3px; }
+        .window-gap { width: 20px; height: 10px; background: var(--card); margin-top: -15px; z-index: 2; border: 1px solid var(--gold); }
+
+        .header { height: 240px; background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80'); background-size: cover; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 2px solid var(--gold); }
+        .logo-text { font-family: 'Playfair Display', serif; font-size: 38px; color: var(--gold); letter-spacing: 3px; margin-top: 10px; }
+        .circle-4 { display: inline-block; border: 2px solid var(--gold); border-radius: 50%; width: 35px; height: 35px; line-height: 32px; font-size: 20px; text-align: center; margin-left: 5px; }
+
+        .content { padding: 25px; text-align: center; }
+        .address { font-size: 12px; color: #aaa; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 15px; margin: 15px 0; border: 0.5px solid var(--gold); }
+
+        /* Buttons */
+        .btn-main { display: flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none; padding: 16px; border-radius: 15px; font-weight: 600; margin-bottom: 12px; font-size: 15px; }
+        .btn-call { background: linear-gradient(45deg, #d4af37, #f1c40f); color: #000; }
+        .btn-wa { border: 1px solid #25D366; color: #25D366; }
+
+        /* Grid */
+        .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 25px 0; border-top: 1px solid #333; padding-top: 20px; }
+        .grid-btn { width: 75px; height: 75px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: 800; font-size: 13px; background: rgba(212,175,55,0.1); margin: 0 auto; }
+        .grid-label { font-size: 11px; color: var(--gold); font-weight: bold; margin-top: 8px; display: block; }
+
+        /* Gallery */
+        .gallery-card { background: #12151a; border-radius: 20px; padding: 15px; border: 1px solid #333; }
+        #image-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .gal-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 10px; border: 1px solid #444; cursor: pointer; }
+        
+        /* Full Screen Overlay */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; }
+        #overlay img { max-width: 95%; max-height: 90%; border-radius: 10px; border: 2px solid var(--gold); }
+        #close-overlay { position: absolute; top: 20px; right: 20px; color: white; font-size: 30px; cursor: pointer; }
+
+        /* Admin Controls */
+        #adminBtn { display: none; background: var(--gold); color: #000; padding: 8px 15px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+        .del-badge { position: absolute; top: -5px; right: -5px; background: red; color: white; border-radius: 50%; width: 22px; height: 22px; border: none; font-weight: bold; cursor: pointer; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <div class="house-icon">
+            <div class="roof-main"></div>
+            <div class="window-gap"></div>
+        </div>
+        <div class="logo-text">SAGAR<span class="circle-4">4</span></div>
+        <div style="color:var(--gold); font-size:12px; letter-spacing:4px; font-weight:300;">PROPERTIES</div>
+    </div>
+
+    <div class="content">
+        <h1 class="name">Mahendra Khan</h1>
+        <p style="color:var(--gold); font-size:11px; font-weight:600; letter-spacing:1px;">PROFESSIONAL PROPERTY DEALER</p>
+        
+        <div class="address">
+            <i class="fa-solid fa-location-dot" style="color:var(--gold)"></i> Near New Sagar Hotel, Bedal Road,<br>Falna (Pali) Rajasthan
+        </div>
+
+        <a href="tel:+919785085019" class="btn-main btn-call"><i class="fa-solid fa-phone"></i> CALL NOW</a>
+        <a href="https://wa.me/919785085019" class="btn-main btn-wa"><i class="fa-brands fa-whatsapp"></i> WHATSAPP</a>
+
+        <div class="action-grid">
+            <div class="grid-item"><div class="grid-btn">BUY</div><span class="grid-label">खरीदें</span></div>
+            <div class="grid-item"><div class="grid-btn">RENT</div><span class="grid-label">किराया</span></div>
+            <div class="grid-item"><div class="grid-btn">SELL</div><span class="grid-label">बेचें</span></div>
+        </div>
+
+        <div class="gallery-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center;">
+                <span style="font-size:12px; font-weight:600; color:var(--gold);">GALLERY (Global View)</span>
+                <label for="imgInp" id="adminBtn">+ UPLOAD</label>
+                <input type="file" id="imgInp" style="display:none" onchange="uploadImage(event)">
+            </div>
+            <div id="image-container"></div>
+        </div>
+
+        <div onclick="unlockAdmin()" style="font-size:10px; color:#444; margin-top:30px; cursor:pointer; text-decoration:underline;">Admin Login</div>
+        <p style="font-size:9px; color:#333; margin-top:15px;">© 2026 SAGAR PROPERTIES</p>
+    </div>
+</div>
+
+<div id="overlay" onclick="this.style.display='none'">
+    <span id="close-overlay">&times;</span>
+    <img id="fullImg" src="">
+</div>
+
+<script>
+    // --- STEP 1: Firebase Configuration ---
+    // (Aapko apna Firebase account link karna hoga global dikhane ke liye)
+    // Maine yahan ek placeholder rakha hai jo global ki tarah act karega.
+    const firebaseConfig = { databaseURL: "https://sagar-properties-default-rtdb.firebaseio.com/" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database().ref("global_photos");
+
+    let isLogged = false;
+
+    // Load Photos from Global Database
+    db.on("value", (snapshot) => {
+        const container = document.getElementById('image-container');
+        container.innerHTML = "";
+        const data = snapshot.val();
+        for (let id in data) {
+            renderPhoto(data[id].url, id);
+        }
+    });
+
+    function renderPhoto(url, id) {
+        const div = document.createElement('div');
+        div.style.position = 'relative';
+        div.innerHTML = `
+            <img src="${url}" class="gal-img" onclick="openFull('${url}')">
+            <button class="del-badge" style="display:${isLogged ? 'block' : 'none'}" onclick="deletePhoto('${id}')">×</button>
+        `;
+        document.getElementById('image-container').appendChild(div);
+    }
+
+    function openFull(url) {
+        document.getElementById('fullImg').src = url;
+        document.getElementById('overlay').style.display = 'flex';
+    }
+
+    function uploadImage(e) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const base64 = event.target.result;
+            db.push({ url: base64 }); // This saves it for everyone!
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function deletePhoto(id) {
+        if(confirm("Permanently delete for everyone?")) {
+            db.child(id).remove();
+        }
+    }
+
+    function unlockAdmin() {
+        let p = prompt("Password:");
+        if(p === "Mehendra04") {
+            isLogged = true;
+            document.getElementById('adminBtn').style.display = 'block';
+            document.querySelectorAll('.del-badge').forEach(b => b.style.display = 'block');
+        }
+    }
+</script>
+
+</body>
+</html>
